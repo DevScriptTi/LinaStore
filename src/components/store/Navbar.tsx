@@ -7,12 +7,14 @@ import { useTheme } from "next-themes";
 import { ShoppingBag, Search, LayoutDashboard, Sun, Moon } from "lucide-react";
 import { auth } from "@/lib/firebase/config";
 import { onAuthStateChanged } from "firebase/auth";
+import { useCart } from "@/context/CartContext";
 
 export function Navbar() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const { cartCount, setIsCartOpen } = useCart();
 
   useEffect(() => {
     setMounted(true);
@@ -74,7 +76,7 @@ export function Navbar() {
           </nav>
         </div>
 
-        {/* Right Actions: Search Link, Theme Toggle & Admin Link */}
+        {/* Right Actions: Search Link, Cart Trigger, Theme Toggle & Admin Link */}
         <div className="flex items-center gap-3">
           {/* Quick Search Link to Products */}
           <Link
@@ -85,6 +87,22 @@ export function Navbar() {
           >
             <Search className="w-5 h-5" />
           </Link>
+
+          {/* Cart Button with Count Badge */}
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            className="relative p-2.5 rounded-full text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
+            aria-label="سلة التسوق"
+            title="سلة التسوق"
+          >
+            <ShoppingBag className="w-5 h-5" />
+            {mounted && cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-orange-600 rounded-full shadow-sm animate-in zoom-in-50">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
+          </button>
 
           {/* Hydration Safe Theme Toggle Button */}
           <button

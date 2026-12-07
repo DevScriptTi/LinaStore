@@ -1,3 +1,5 @@
+import type { CartItem } from "@/context/CartContext";
+
 export interface ICategory {
   id?: string;
   name: string;
@@ -50,6 +52,8 @@ export interface IOrder {
   municipality?: string;
   deliveryType?: 'home' | 'desk';
   productPrice: number;
+  subtotal?: number;
+  items?: CartItem[];
   shippingCost: number;
   total: number;
   status: 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled' | 'returned';
@@ -78,3 +82,4 @@ export interface IShippingZone {
   updatedAt?: any;
 }
 
+export type { CartItem } from "@/context/CartContext";

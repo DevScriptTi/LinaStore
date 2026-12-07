@@ -45,8 +45,8 @@ export function InvoiceTemplate({ order }: InvoiceTemplateProps) {
         </div>
         <div className="space-y-2">
           <h2 className="font-extrabold text-slate-900 text-sm border-b border-slate-200 pb-1">طريقة التوصيل والدفع</h2>
-          <p className="font-bold text-slate-800"><span className="text-slate-500 font-normal">الولاية / العنوان:</span> {order.wilaya}</p>
-          <p className="font-bold text-slate-800"><span className="text-slate-500 font-normal">طريقة التسليم:</span> استلام من مكتب توصيل الولايات (Stop Desk)</p>
+          <p className="font-bold text-slate-800"><span className="text-slate-500 font-normal">الولاية / العنوان:</span> {order.wilaya} {order.municipality ? `- ${order.municipality}` : ""}</p>
+          <p className="font-bold text-slate-800"><span className="text-slate-500 font-normal">طريقة التسليم:</span> {order.deliveryType === "home" ? "توصيل للمنزل" : "استلام من مكتب توصيل الولايات (Stop Desk)"}</p>
           <p className="font-bold text-slate-800"><span className="text-slate-500 font-normal">طريقة الدفع:</span> الدفع عند الاستلام (COD)</p>
         </div>
       </div>
@@ -62,12 +62,23 @@ export function InvoiceTemplate({ order }: InvoiceTemplateProps) {
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td className="border border-slate-300 p-3 font-bold text-slate-900">{order.productName}</td>
-            <td className="border border-slate-300 p-3 text-center font-bold font-mono">{order.quantity}×</td>
-            <td className="border border-slate-300 p-3 text-left font-mono font-bold">{formatCurrency(order.productPrice)}</td>
-            <td className="border border-slate-300 p-3 text-left font-mono font-extrabold">{formatCurrency(order.productPrice * order.quantity)}</td>
-          </tr>
+          {order.items && order.items.length > 0 ? (
+            order.items.map((item, idx) => (
+              <tr key={idx}>
+                <td className="border border-slate-300 p-3 font-bold text-slate-900">{item.name}</td>
+                <td className="border border-slate-300 p-3 text-center font-bold font-mono">{item.quantity}×</td>
+                <td className="border border-slate-300 p-3 text-left font-mono font-bold">{formatCurrency(item.price)}</td>
+                <td className="border border-slate-300 p-3 text-left font-mono font-extrabold">{formatCurrency(item.price * item.quantity)}</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td className="border border-slate-300 p-3 font-bold text-slate-900">{order.productName}</td>
+              <td className="border border-slate-300 p-3 text-center font-bold font-mono">{order.quantity || 1}×</td>
+              <td className="border border-slate-300 p-3 text-left font-mono font-bold">{formatCurrency(order.productPrice || 0)}</td>
+              <td className="border border-slate-300 p-3 text-left font-mono font-extrabold">{formatCurrency((order.productPrice || 0) * (order.quantity || 1))}</td>
+            </tr>
+          )}
         </tbody>
       </table>
 
@@ -76,10 +87,10 @@ export function InvoiceTemplate({ order }: InvoiceTemplateProps) {
         <div className="w-72 space-y-2 p-4 rounded-xl bg-slate-100 border border-slate-300 text-xs">
           <div className="flex justify-between font-semibold text-slate-700">
             <span>مجموع المنتجات:</span>
-            <span className="font-mono">{formatCurrency(order.productPrice * order.quantity)}</span>
+            <span className="font-mono">{formatCurrency(order.subtotal ?? (order.productPrice * (order.quantity || 1)))}</span>
           </div>
           <div className="flex justify-between font-semibold text-slate-700">
-            <span>رسوم الشحن (Stop Desk):</span>
+            <span>رسوم الشحن:</span>
             <span className="font-mono">{order.shippingCost === 0 ? "مجاني 🚚" : formatCurrency(order.shippingCost)}</span>
           </div>
           <hr className="border-slate-300 my-1" />

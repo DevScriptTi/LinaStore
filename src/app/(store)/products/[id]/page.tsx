@@ -6,6 +6,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { IProduct } from "@/types";
 import { ProductGallery } from "@/components/store/ProductGallery";
 import { BundleItemsList } from "@/components/store/BundleItemsList";
+import { ProductActions } from "@/components/store/ProductActions";
 import { formatCurrency } from "@/lib/utils";
 import { ShoppingBag, Star, ShieldCheck, Truck, RefreshCw, ChevronLeft, Layers } from "lucide-react";
 
@@ -91,6 +92,25 @@ export default async function ProductDetailsPage({ params }: ProductDetailsPageP
 
   const isBundleType = product.type === "bundle" || product.isBundle;
 
+  let mainImageUrl: string | undefined = undefined;
+  if (product.images && product.images.length > 0) {
+    const first = product.images[0];
+    if (typeof first === "string") {
+      mainImageUrl = first;
+    } else {
+      const mainObj = product.images.find(
+        (img: any) => typeof img !== "string" && img.isMain
+      );
+      mainImageUrl = mainObj
+        ? typeof mainObj === "string"
+          ? mainObj
+          : mainObj.url
+        : typeof first === "string"
+        ? first
+        : first.url;
+    }
+  }
+
   return (
     <main className="min-h-screen bg-gray-50 dark:bg-[#121212] text-gray-900 dark:text-white py-8 transition-colors duration-200" dir="rtl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -173,23 +193,16 @@ export default async function ProductDetailsPage({ params }: ProductDetailsPageP
               </p>
             )}
 
-            {/* Action Area: Direct Checkout (أطلب الآن) */}
-            <div className="pt-2 space-y-2">
-              <Link
-                href={`/checkout/${product.id}`}
-                className="w-full py-4 px-8 rounded-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-lg shadow-lg shadow-orange-600/30 active:scale-98 transition-all flex items-center justify-center gap-3"
-              >
-                <ShoppingBag className="w-6 h-6" />
-                <span>أطلب الآن (الدفع عند الاستلام)</span>
-              </Link>
-              {product.isFreeShipping && (
-                <div className="text-center">
-                  <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
-                    🚚 هذا المنتج يشمل توصيل مجاني لجميع 58 ولاية!
-                  </span>
-                </div>
-              )}
-            </div>
+            {/* Action Area: Direct Checkout & Add to Cart */}
+            <ProductActions
+              product={{
+                id: product.id || id,
+                title: titleText,
+                price: priceVal,
+                image: mainImageUrl,
+                isFreeShipping: product.isFreeShipping,
+              }}
+            />
 
             {/* Trust Badges Bar */}
             <div className="grid grid-cols-3 gap-3 pt-2 text-center text-xs font-semibold text-gray-600 dark:text-gray-400">

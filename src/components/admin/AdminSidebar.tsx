@@ -233,3 +233,4 @@ export function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
     </>
   );
 }
+
