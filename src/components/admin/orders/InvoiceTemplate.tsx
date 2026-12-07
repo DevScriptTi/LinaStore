@@ -87,11 +87,11 @@ export function InvoiceTemplate({ order }: InvoiceTemplateProps) {
         <div className="w-72 space-y-2 p-4 rounded-xl bg-slate-100 border border-slate-300 text-xs">
           <div className="flex justify-between font-semibold text-slate-700">
             <span>مجموع المنتجات:</span>
-            <span className="font-mono">{formatCurrency(order.subtotal ?? (order.productPrice * (order.quantity || 1)))}</span>
+            <span className="font-mono">{formatCurrency(order.subtotal ?? ((order.productPrice ?? 0) * (order.quantity || 1)))}</span>
           </div>
           <div className="flex justify-between font-semibold text-slate-700">
             <span>رسوم الشحن:</span>
-            <span className="font-mono">{order.shippingCost === 0 ? "مجاني 🚚" : formatCurrency(order.shippingCost)}</span>
+            <span className="font-mono">{(order.shippingCost ?? order.shippingFee ?? 0) === 0 ? "مجاني 🚚" : formatCurrency(order.shippingCost ?? order.shippingFee ?? 0)}</span>
           </div>
           <hr className="border-slate-300 my-1" />
           <div className="flex justify-between text-sm font-black text-slate-900 pt-1">

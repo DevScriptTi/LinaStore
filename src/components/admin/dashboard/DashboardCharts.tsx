@@ -51,7 +51,7 @@ export function DashboardCharts({ orders }: DashboardChartsProps) {
         if (dayData) {
           dayData.orders += 1;
           if (ord.status !== "cancelled" && ord.status !== "returned") {
-            dayData.revenue += Number(ord.total || (ord.productPrice * ord.quantity + ord.shippingCost) || 0);
+            dayData.revenue += Number(ord.total || ((ord.productPrice ?? 0) * (ord.quantity ?? 1) + (ord.shippingCost ?? ord.shippingFee ?? 0)) || 0);
           }
         }
       }
@@ -71,7 +71,7 @@ export function DashboardCharts({ orders }: DashboardChartsProps) {
       }
       productMap[pName].sold += ord.quantity || 1;
       if (ord.status !== "cancelled" && ord.status !== "returned") {
-        productMap[pName].revenue += ord.total || (ord.productPrice * ord.quantity + ord.shippingCost);
+        productMap[pName].revenue += ord.total || ((ord.productPrice ?? 0) * (ord.quantity ?? 1) + (ord.shippingCost ?? ord.shippingFee ?? 0));
       }
     });
 

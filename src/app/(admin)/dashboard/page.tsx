@@ -70,11 +70,11 @@ export default function AdminDashboardPage() {
   
   const collectedRevenue = orders
     .filter((o) => o.status === "delivered")
-    .reduce((sum, o) => sum + (o.total || (o.productPrice * o.quantity + o.shippingCost)), 0);
+    .reduce((sum, o) => sum + (o.total || ((o.productPrice ?? 0) * (o.quantity ?? 1) + (o.shippingCost ?? o.shippingFee ?? 0))), 0);
 
   const expectedRevenue = orders
     .filter((o) => o.status === "pending" || o.status === "confirmed" || o.status === "shipped")
-    .reduce((sum, o) => sum + (o.total || (o.productPrice * o.quantity + o.shippingCost)), 0);
+    .reduce((sum, o) => sum + (o.total || ((o.productPrice ?? 0) * (o.quantity ?? 1) + (o.shippingCost ?? o.shippingFee ?? 0))), 0);
 
   const pendingOrdersCount = orders.filter((o) => o.status === "pending").length;
   const deliveredOrdersCount = orders.filter((o) => o.status === "delivered").length;
@@ -267,7 +267,7 @@ export default function AdminDashboardPage() {
                         <span className="text-[10px] text-md-surface-on-variant">الكمية: {ord.quantity}×</span>
                       </td>
                       <td className="px-5 py-4 font-mono font-black text-sm text-emerald-600 dark:text-emerald-400">
-                        {formatCurrency(ord.total || (ord.productPrice * ord.quantity + ord.shippingCost))}
+                        {formatCurrency(ord.total || ((ord.productPrice ?? 0) * (ord.quantity ?? 1) + (ord.shippingCost ?? ord.shippingFee ?? 0)))}
                       </td>
                       <td className="px-5 py-4">
                         {ord.status === "delivered" && (

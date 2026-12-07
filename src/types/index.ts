@@ -41,20 +41,21 @@ export interface IProduct {
 
 export interface IOrder {
   id?: string;
-  productId: string;
+  productId?: string;
   productName: string;
-  quantity: number;
+  quantity?: number;
   customerName: string;
   customerPhone: string;
   wilaya: string;
   wilayaCode?: string;
   wilayaName?: string;
   municipality?: string;
-  deliveryType?: 'home' | 'desk';
-  productPrice: number;
+  deliveryType?: 'home' | 'desk' | string;
+  productPrice?: number;
   subtotal?: number;
-  items?: CartItem[];
-  shippingCost: number;
+  items?: any[];
+  shippingCost?: number;
+  shippingFee?: number;
   total: number;
   status: 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled' | 'returned';
   createdAt: any;
