@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { ShoppingBag, Star, Layers, Eye } from "lucide-react";
+import { ShoppingBag, ShoppingCart, Check, Star, Layers, Eye } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { useCart } from "@/context/CartContext";
 
 export interface Product {
   id: string;
@@ -31,6 +32,18 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const { addToCart } = useCart();
+  const [isAdded, setIsAdded] = useState(false);
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) {
+        clearTimeout(addedTimerRef.current);
+      }
+    };
+  }, []);
+
   const prodTitle = product.title || product.name || "منتج Lina Store";
   const prodCategory = product.categoryId || product.category || "عام";
   const prodPrice = product.price || 0;
@@ -49,6 +62,27 @@ export function ProductCard({ product }: ProductCardProps) {
 
   const isBundleType = product.type === "bundle" || product.isBundle;
   const displayRating = product.rating || 4.9;
+
+  const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    addToCart({
+      id: product.id,
+      name: prodTitle,
+      price: prodPrice,
+      image: imgUrl || undefined,
+      quantity: 1,
+    });
+
+    setIsAdded(true);
+    if (addedTimerRef.current) {
+      clearTimeout(addedTimerRef.current);
+    }
+    addedTimerRef.current = setTimeout(() => {
+      setIsAdded(false);
+    }, 1500);
+  };
 
   return (
     <div className="rounded-3xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1C1B1F] shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group h-full select-none">
@@ -133,14 +167,37 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         </div>
 
-        {/* Primary Action Button: "أطلب الآن" Direct to /checkout/[id] */}
-        <Link
-          href={`/checkout/${product.id}`}
-          className="w-full py-3 px-4 rounded-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-xs shadow-md shadow-orange-600/20 active:scale-98 transition-all flex items-center justify-center gap-2"
-        >
-          <ShoppingBag className="w-4 h-4" />
-          <span>أطلب الآن (الدفع عند الاستلام)</span>
-        </Link>
+        {/* Action Buttons Row (Order Now + Add to Cart) */}
+        <div className="flex items-center gap-2 mt-4">
+          {/* Primary Action Button: "أطلب الآن" Direct to /checkout/[id] */}
+          <Link
+            href={`/checkout/${product.id}`}
+            title="أطلب الآن (الدفع عند الاستلام)"
+            className="flex-1 bg-[#f97316] hover:bg-orange-600 text-white font-semibold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5 transition shadow-md shadow-orange-600/20 active:scale-98"
+          >
+            <ShoppingBag className="w-4 h-4 shrink-0" />
+            <span>أطلب الآن</span>
+          </Link>
+
+          {/* Secondary Action Button: Add to Cart */}
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            title="أضف إلى السلة"
+            aria-label="أضف إلى السلة"
+            className={`p-2.5 rounded-xl border transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer ${
+              isAdded
+                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-500"
+                : "bg-gray-100 dark:bg-white/5 hover:bg-orange-500/15 border-gray-200 dark:border-white/10 hover:border-orange-500/40 text-gray-800 dark:text-white hover:text-orange-600 dark:hover:text-orange-400"
+            }`}
+          >
+            {isAdded ? (
+              <Check className="w-5 h-5 text-emerald-400 animate-in zoom-in" />
+            ) : (
+              <ShoppingCart className="w-5 h-5" />
+            )}
+          </button>
+        </div>
       </div>
 
     </div>
